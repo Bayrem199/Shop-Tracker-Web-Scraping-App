@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopTracker — Recherche</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --card: rgba(18,18,30,0.85);
+    --border: rgba(255,255,255,0.07);
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #f0f0f8;
+    --muted: #6b6b80;
+    --success: #10b981;
+    --glow: rgba(124,58,237,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BG ── */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 50% at 10% 20%, rgba(124,58,237,0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 70%, rgba(6,182,212,0.10) 0%, transparent 55%);
+  }
+  .grid-lines {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 100% 100% at 50% 0%, black 0%, transparent 80%);
+  }
+
+  /* ── Navbar ── */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 68px;
+    background: rgba(5,5,8,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    border-radius: 100px; padding: 6px 14px 6px 8px;
+    font-size: 13px; color: var(--text);
+  }
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .btn-logout {
+    padding: 8px 18px; border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px; color: #fca5a5; background: rgba(239,68,68,0.08);
+    cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5); }
+
+  /* ── Main ── */
+  .main { padding: 100px 32px 60px; max-width: 960px; margin: 0 auto; }
+
+  /* ── Hero header ── */
+  .hero {
+    text-align: center; margin-bottom: 52px;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.25);
+    color: #c4b5fd; padding: 6px 16px; border-radius: 100px;
+    font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px); font-weight: 800;
+    line-height: 1.1; letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+  .hero-title span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub { color: var(--muted); font-size: 16px; max-width: 500px; margin: 0 auto; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-bottom: 36px;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+    backdrop-filter: blur(20px);
+    text-align: center; position: relative; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .stat-card:hover { transform: translateY(-3px); border-color: rgba(124,58,237,0.3); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* ── Search Card ── */
+  .search-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 36px;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    position: relative; overflow: hidden; margin-bottom: 36px;
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+  }
+  .search-card::before {
+    content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,58,237,0.5), rgba(6,182,212,0.5), transparent);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::before {
+    content: ''; display: block; width: 3px; height: 18px;
+    background: linear-gradient(var(--accent), var(--accent2));
+    border-radius: 2px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: end; }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label {
+    font-size: 11px; font-weight: 500; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1.2px;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 15px; opacity: 0.5; pointer-events: none;
+  }
+  .form-input {
+    width: 100%; padding: 13px 14px 13px 44px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: all 0.3s; outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.07);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .btn-search {
+    padding: 13px 28px; height: fit-content;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.3s; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+    display: flex; align-items: center; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .btn-search::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(rgba(255,255,255,0.15), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-search:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,0.5); }
+  .btn-search:hover::before { opacity: 1; }
+  .btn-search:active { transform: translateY(0); }
+
+  /* ── Loading overlay ── */
+  .loading-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(5,5,8,0.85); backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-spinner {
+    width: 60px; height: 60px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--accent);
+    border-right-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .loading-sub { color: var(--muted); font-size: 13px; }
+
+  /* ── History ── */
+  .history-section {
+    animation: fade-up 0.8s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+  }
+  .history-grid { display: grid; gap: 12px; }
+  .history-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+    backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; transition: all 0.3s;
+    cursor: pointer;
+  }
+  .history-item:hover {
+    border-color: rgba(124,58,237,0.3);
+    transform: translateX(4px);
+    background: rgba(124,58,237,0.05);
+  }
+  .history-left { min-width: 0; flex: 1; }
+  .history-url {
+    font-size: 13px; color: var(--accent2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 4px; font-weight: 500;
+  }
+  .history-meta { font-size: 12px; color: var(--muted); }
+  .history-badge {
+    flex-shrink: 0;
+    padding: 4px 12px; border-radius: 100px;
+    background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2);
+    color: #c4b5fd; font-size: 12px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .history-badge.zero { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.2); color: #fca5a5; }
+
+  .empty-state {
+    text-align: center; padding: 40px; color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Tips box ── */
+  .tips-box {
+    margin-top: 14px; padding: 14px 18px;
+    background: rgba(6,182,212,0.06); border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 12px; font-size: 13px; color: rgba(6,182,212,0.8);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .stats-row .stat-card:last-child { grid-column: span 2; }
+    .main { padding: 90px 16px 40px; }
+    .navbar { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Analyse en cours...</div>
+  <div class="loading-sub">Extraction des prix depuis Tunisianet</div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🛒</div>
+    ShopTracker
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-avatar">{{ user[0].upper() }}</div>
+      {{ user }}
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn-logout">Déconnexion</a>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">✦ Intelligence Prix Tunisianet</div>
+    <h1 class="hero-title">Trouvez les meilleurs<br/><span>prix en temps réel</span></h1>
+    <p class="hero-sub">Collez une URL de catégorie Tunisianet et laissez ShopTracker faire le reste.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statSearches">—</div>
+      <div class="stat-label">Recherches</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statProducts">—</div>
+      <div class="stat-label">Produits scrapés</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">🇹🇳</div>
+      <div class="stat-label">Tunisianet.com.tn</div>
+    </div>
+  </div>
+
+  <!-- Search form -->
+  <div class="search-card">
+    <div class="section-title">Nouvelle recherche</div>
+    <form method="POST" action="{{ url_for('scrape') }}" id="searchForm">
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label">URL de la catégorie</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔗</span>
+          <input class="form-input" type="url" name="url"
+            placeholder="https://www.tunisianet.com.tn/televiseurs-tunisie/..."
+            required style="padding-left: 44px;"/>
+        </div>
+      </div>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr auto;">
+        <div class="form-group">
+          <label class="form-label">Prix minimum (DT)</label>
+          <div class="input-wrap">
+            <span class="input-icon">💰</span>
+            <input class="form-input" type="number" name="prix_min" placeholder="0" min="0" step="1"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prix maximum (DT)</label>
+          <div class="input-wrap">
+            <span class="input-icon">🏷️</span>
+            <input class="form-input" type="number" name="prix_max" placeholder="9999" min="0" step="1"/>
+          </div>
+        </div>
+        <button type="submit" class="btn-search" id="searchBtn">
+          <span id="btnIcon">🔍</span>
+          <span id="btnText">Analyser</span>
+        </button>
+      </div>
+    </form>
+    <div class="tips-box">
+      💡 Allez sur <strong>tunisianet.com.tn</strong>, naviguez vers une catégorie (ex: Téléviseurs), copiez l'URL de la page et collez-la ici.
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section">
+    <div class="section-title">Historique des recherches</div>
+    <div class="history-grid">
+      {% if history %}
+        {% for h in history %}
+        <div class="history-item">
+          <div class="history-left">
+            <div class="history-url">{{ h.url }}</div>
+            <div class="history-meta">
+              💰 {{ h.prix_min }} – {{ h.prix_max }} DT &nbsp;·&nbsp;
+              🕐 {{ h.searched_at.strftime('%d/%m/%Y %H:%M') if h.searched_at else 'N/A' }}
+            </div>
+          </div>
+          <div class="history-badge {% if h.nb_results == 0 %}zero{% endif %}">
+            {{ h.nb_results }} produit{{ 's' if h.nb_results != 1 else '' }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <p>Aucune recherche pour l'instant.<br/>Lance ta première analyse !</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Fetch stats
+fetch('/api/stats').then(r => r.json()).then(d => {
+  document.getElementById('statSearches').textContent = d.total_searches ?? '0';
+  document.getElementById('statProducts').textContent = d.total_products ?? '0';
+});
+
+// Show loader on form submit
+document.getElementById('searchForm').addEventListener('submit', function() {
+  document.getElementById('loadingOverlay').classList.add('show');
+  document.getElementById('btnText').textContent = 'En cours...';
+  document.getElementById('btnIcon').textContent = '⏳';
+});
+
+// Animate stat numbers
+function animateNumber(el, target) {
+  let current = 0;
+  const step = Math.ceil(target / 40);
+  const interval = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    if (current >= target) clearInterval(interval);
+  }, 30);
+}
+setTimeout(() => {
+  const s = document.getElementById('statSearches');
+  const p = document.getElementById('statProducts');
+  if (!isNaN(+s.textContent)) animateNumber(s, +s.textContent);
+  if (!isNaN(+p.textContent)) animateNumber(p, +p.textContent);
+}, 600);
+</script>
+</body>
+</html>

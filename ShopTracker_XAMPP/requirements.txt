@@ -1,0 +1,5 @@
+flask
+flask-mysqldb
+werkzeug
+requests
+beautifulsoup4

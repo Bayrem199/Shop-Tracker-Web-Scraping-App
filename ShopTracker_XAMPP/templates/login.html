@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopTracker — {% if page == 'login' %}Connexion{% else %}Inscription{% endif %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --card: #12121e;
+    --border: rgba(255,255,255,0.06);
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #f0f0f8;
+    --muted: #6b6b80;
+    --danger: #ef4444;
+    --success: #10b981;
+    --glow: rgba(124,58,237,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Animated background ── */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,58,237,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(6,182,212,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245,158,11,0.06) 0%, transparent 60%);
+  }
+
+  .grid-lines {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; pointer-events: none;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(124,58,237,0.2); top: -100px; left: -100px; animation-duration: 15s; }
+  .orb2 { width: 300px; height: 300px; background: rgba(6,182,212,0.15); bottom: -80px; right: -80px; animation-duration: 18s; animation-delay: -5s; }
+  .orb3 { width: 200px; height: 200px; background: rgba(245,158,11,0.1); top: 50%; left: 60%; animation-duration: 12s; animation-delay: -8s; }
+
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(30px, 20px) scale(1.1); }
+  }
+
+  /* ── Particles ── */
+  .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .particle {
+    position: absolute; width: 2px; height: 2px; background: rgba(255,255,255,0.4);
+    border-radius: 50%; animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    from { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.5; }
+    to   { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* ── Main wrapper ── */
+  .wrapper {
+    position: relative; z-index: 10;
+    width: 100%; max-width: 440px; padding: 24px;
+    animation: slide-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── Logo ── */
+  .logo {
+    text-align: center; margin-bottom: 36px;
+  }
+  .logo-icon {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 14px;
+    box-shadow: 0 0 40px var(--glow);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: 0 0 30px var(--glow); }
+    50%      { box-shadow: 0 0 60px var(--glow), 0 0 80px rgba(6,182,212,0.2); }
+  }
+  .logo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .logo-sub {
+    font-size: 13px; color: var(--muted); margin-top: 4px; letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: rgba(18,18,30,0.85);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), rgba(6,182,212,0.6), transparent);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; background: rgba(255,255,255,0.04);
+    border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 28px;
+  }
+  .tab {
+    flex: 1; padding: 10px; border: none; background: transparent;
+    color: var(--muted); cursor: pointer; border-radius: 9px;
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
+    transition: all 0.3s ease; text-decoration: none; display: block; text-align: center;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), #5b21b6);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  }
+  .tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.06); }
+
+  /* ── Form ── */
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; opacity: 0.5; pointer-events: none;
+  }
+  .form-input {
+    width: 100%; padding: 13px 14px 13px 44px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    transition: all 0.3s ease; outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.08);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+
+  /* ── Error ── */
+  .alert {
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 20px;
+    font-size: 13px; display: flex; align-items: center; gap: 8px;
+    animation: shake 0.4s ease;
+  }
+  .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+  }
+
+  /* ── Button ── */
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--accent) 0%, #5b21b6 50%, var(--accent2) 100%);
+    background-size: 200% 200%;
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+    box-shadow: 0 8px 30px rgba(124,58,237,0.4);
+    animation: gradient-shift 4s ease infinite;
+  }
+  @keyframes gradient-shift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(rgba(255,255,255,0.1), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,58,237,0.5); }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── Divider ── */
+  .divider { text-align: center; margin: 20px 0; position: relative; }
+  .divider::before {
+    content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px;
+    background: var(--border);
+  }
+  .divider span {
+    position: relative; background: var(--card); padding: 0 12px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ── Footer ── */
+  .footer-text {
+    text-align: center; margin-top: 24px; font-size: 12px; color: var(--muted);
+  }
+  .footer-text span { color: rgba(124,58,237,0.7); }
+
+  /* ── Floating badge ── */
+  .badge-live {
+    position: fixed; top: 24px; right: 24px; z-index: 100;
+    background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
+    color: #6ee7b7; padding: 6px 14px; border-radius: 100px;
+    font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(12px);
+  }
+  .badge-dot {
+    width: 6px; height: 6px; background: #10b981; border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="particles" id="particles"></div>
+
+<div class="badge-live">
+  <span class="badge-dot"></span> Système actif
+</div>
+
+<div class="wrapper">
+  <div class="logo">
+    <div class="logo-icon">🛒</div>
+    <div class="logo-title">ShopTracker</div>
+    <div class="logo-sub">Price Intelligence Platform</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <a href="{{ url_for('login') }}" class="tab {% if page == 'login' %}active{% endif %}">
+        Connexion
+      </a>
+      <a href="{{ url_for('register') }}" class="tab {% if page == 'register' %}active{% endif %}">
+        Inscription
+      </a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">
+      ⚠️
+      {% if error == 'identifiants_incorrects' %}Email ou mot de passe incorrect.
+      {% elif error == 'username_court' %}Le nom doit avoir au moins 2 caractères.
+      {% elif error == 'email_invalide' %}Adresse email invalide.
+      {% elif error == 'password_court' %}Mot de passe trop court (6 caractères min).
+      {% elif error == 'password_diff' %}Les mots de passe ne correspondent pas.
+      {% elif error == 'email_existe' %}Cet email est déjà utilisé.
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if page == 'login' %}
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label">Adresse Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input class="form-input" type="email" name="email" placeholder="vous@email.com" required autofocus/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-input" type="password" name="password" placeholder="••••••••" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Se connecter →</button>
+    </form>
+
+    {% else %}
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label class="form-label">Nom d'utilisateur</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input class="form-input" type="text" name="username" placeholder="MonPseudo" required autofocus/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adresse Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input class="form-input" type="email" name="email" placeholder="vous@email.com" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-input" type="password" name="password" placeholder="••••••••" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmer le mot de passe</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔐</span>
+          <input class="form-input" type="password" name="confirm" placeholder="••••••••" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Créer mon compte →</button>
+    </form>
+    {% endif %}
+
+    <div class="footer-text">
+      Propulsé par <span>ShopTracker AI</span> • Tunisianet Intelligence
+    </div>
+  </div>
+</div>
+
+<script>
+// Generate particles
+const container = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (8 + Math.random() * 15) + 's';
+  p.style.animationDelay = (-Math.random() * 20) + 's';
+  p.style.opacity = Math.random() * 0.6;
+  p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+  container.appendChild(p);
+}
+
+// Input focus glow effect
+document.querySelectorAll('.form-input').forEach(inp => {
+  inp.addEventListener('focus', () => {
+    inp.closest('.input-wrap').style.transform = 'scale(1.01)';
+  });
+  inp.addEventListener('blur', () => {
+    inp.closest('.input-wrap').style.transform = '';
+  });
+});
+</script>
+</body>
+</html>
